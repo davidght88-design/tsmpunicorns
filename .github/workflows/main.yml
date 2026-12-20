@@ -4,13 +4,16 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "pom.xml"
-      - "src/**"
+      - "minecraft-server/tsmp-unicorn-plugin/pom.xml"
+      - "minecraft-server/tsmp-unicorn-plugin/src/**"
       - ".github/workflows/build.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: minecraft-server/tsmp-unicorn-plugin
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -21,10 +24,16 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: minecraft-server/tsmp-unicorn-plugin/pom.xml
 
       - name: Build with Maven
         run: mvn -B clean package
 
+      - name: Upload JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: TSMPUnicorn-jar
+          path: minecraft-server/tsmp-unicorn-plugin/target/*.jar
       - name: Upload JAR
         uses: actions/upload-artifact@v7
         with:
